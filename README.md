@@ -10,6 +10,12 @@
 </p>
 
 <p align="center">
+  <a href="#kurulum">Kurulum</a> ·
+  <a href="#nasıl-çalışıyor">Nasıl çalışıyor?</a> ·
+  <a href="#english">English</a>
+</p>
+
+<p align="center">
   <img alt="macOS 14 ve sonrası" src="https://img.shields.io/badge/macOS-14%2B-24252b">
   <img alt="macOS 27 uyumlu" src="https://img.shields.io/badge/macOS%2027-uyumlu-ff6b3d">
   <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6-24252b">
@@ -35,11 +41,19 @@ Dock'ta ve ⌘⇥ listesinde görünmez (`LSUIElement`). Hiçbir izin istemez: e
 
 ## Kurulum
 
+Kaynaktan derlenir; Xcode 16 ya da sonrası (Swift 6) gerekir.
+
 ```bash
-./scripts/build-app.sh --install
+git clone https://github.com/OzdmrYsn/sade.git
+cd sade
+./scripts/build-app.sh --install   # ~/Applications/Sade.app olarak kurar ve açar
+./scripts/build-app.sh --dmg       # build/Sade.dmg
+swift test                         # hesapların testleri
 ```
 
-`~/Applications/Sade.app` olarak kurar ve açar. Yalnızca paket için `./scripts/build-app.sh`, DMG için `--dmg` kullan. Paket yerelde ad-hoc imzalanır. Başka bir Mac'e taşırsan ilk açılışta sağ tık › Aç demen gerekebilir.
+Paket yerelde ad-hoc imzalanır, Apple'ın geliştirici imzası ve onayı (notarization) yoktur. Başka bir Mac'e taşırsan macOS ilk açılışta uyarabilir: Sade'ye **sağ tıkla → Aç**, ya da **Sistem Ayarları → Gizlilik ve Güvenlik → Yine de Aç**.
+
+Mac açıldığında kendiliğinden başlaması için `‹ ›` işaretine sağ tıklayıp **Girişte başlat**'ı seç.
 
 ## Nasıl çalışıyor?
 
@@ -69,6 +83,14 @@ Tests/SadeTests/      hesapların testleri
 scripts/build-app.sh  .app / DMG paketleme
 scripts/make-icon.swift  simgeyi koddan çizer
 ```
+
+## English
+
+**Sade** (Turkish for “plain, simple”) is a tiny, free, open-source macOS menu bar app that tidies up the crowded right side of your menu bar. It adds a `‹ ›` button and a thin `|` divider: click `‹` to reveal the icons left of the divider, `›` to hide them again. ⌘-drag any icon to the right of the divider to keep it always visible. It hides itself again after a few seconds (configurable), stays out of the Dock, and asks for no permissions.
+
+It works on **macOS 27**, where the menu bar is drawn by `MenuBarAgent` as a single window and the classic 10,000 pt divider trick no longer works: an item whose window reaches half the screen width is dropped, and narrower dividers just get folded into the system's `«` overflow button. Sade keeps the divider 40 pt under half the screen width. On a notched MacBook this hides everything to its left without any `«` button appearing (measured on a 14″ MacBook Pro: 520–739 pt hides cleanly, 300–480 pt folds into `«`, 745 pt is dropped). On macOS 14–26 it uses the classic 10,000 pt divider. Not yet tested on external displays without a notch.
+
+The interface is in Turkish. Requires macOS 14 or later; universal binary. Build with `./scripts/build-app.sh --install`.
 
 ## Lisans
 
