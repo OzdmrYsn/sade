@@ -1,0 +1,67 @@
+<p align="center">
+  <img src="docs/assets/sade-icon-256.png" width="112" alt="Sade simgesi">
+</p>
+
+<h1 align="center">Sade</h1>
+
+<p align="center">
+  <b>Menü çubuğun sade kalsın.</b><br>
+  Sağ üstteki simge kalabalığını tek tıkla gizleyen, Dock'ta görünmeyen minicik bir menü çubuğu uygulaması.
+</p>
+
+<p align="center">
+  <img alt="macOS 14 ve sonrası" src="https://img.shields.io/badge/macOS-14%2B-24252b">
+  <img alt="macOS 27 uyumlu" src="https://img.shields.io/badge/macOS%2027-uyumlu-ff6b3d">
+  <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6-24252b">
+  <a href="LICENSE"><img alt="MIT lisansı" src="https://img.shields.io/badge/lisans-MIT-24252b"></a>
+</p>
+
+## Ne yapar?
+
+Menü çubuğuna iki şey ekler: bir `‹ ›` düğmesi ve onun solunda ince bir `|` çizgisi.
+
+- **Tıkla:** `‹` gizli simgeleri gösterir, `›` yeniden gizler.
+- **Çizginin solundakiler gizlenir**, sağındakiler hep görünür kalır.
+- **Bir simgeyi ⌘ tuşuna basılı tutup sürükle:** çizginin sağına koyarsan hep görünür, soluna koyarsan gizlenir.
+- **Sağ tık** (ya da ⌥/⌃ tık): ayarlar. Kendiliğinden gizleme süresi (kapalı, 5, 10, 30 sn, 1 dk), girişte başlatma, rehber, çıkış.
+
+İlk açılışta `‹ ›` düğmesini saat, pil ve Wi-Fi gibi sistem simgelerinin hemen soluna koyar. Böylece diğer uygulamaların simgeleri baştan gizlenecek tarafta olur, sen de görünür kalmasını istediklerini dışarı çıkarırsın. Açtıktan sonra varsayılan olarak 10 saniyede kendiliğinden gizlenir. İmleç menü çubuğundayken ya da bir menü açıkken bekler, simgeleri sürüklerken araya girmez.
+
+<p align="center">
+  <img src="docs/assets/guide.png" width="340" alt="Sade'nin ilk açılıştaki rehberi">
+</p>
+
+Dock'ta ve ⌘⇥ listesinde görünmez (`LSUIElement`). Hiçbir izin istemez: ekranını okumaz, Erişilebilirlik izni gerekmez.
+
+## Kurulum
+
+```bash
+./scripts/build-app.sh --install
+```
+
+`~/Applications/Sade.app` olarak kurar ve açar. Yalnızca paket için `./scripts/build-app.sh`, DMG için `--dmg` kullan. Paket yerelde ad-hoc imzalanır. Başka bir Mac'e taşırsan ilk açılışta sağ tık › Aç demen gerekebilir.
+
+## Nasıl çalışıyor?
+
+Gizlerken `|` çizgisini genişletir. Solundaki simgeler sığmaz ve görünmez olur.
+
+- **macOS 26 ve öncesi:** çizgi 10.000 pt yapılır, soldaki her şey ekranın dışına itilir (Hidden Bar'ın da kullandığı klasik yol).
+- **macOS 27:** menü çubuğunu artık `MenuBarAgent` tek pencere olarak çiziyor ve sığmayan simgeleri soldaki `«` taşma düğmesine katlıyor. Penceresi ekranın yarısına ulaşan öğeyi hiç göstermiyor; 10.000 pt'lik çizgi bu yüzden kendisi kayboluyor, simgeler geri geliyor. Sade çizgiyi **kalan boşluktan biraz geniş ama ekranın yarısından dar** tutar. macOS da çizgiyi ve solundaki her şeyi `«` içine katlar. Gizli simgelere `‹` ile ya da sistemin `«` düğmesiyle ulaşırsın.
+  - Çentikli ekranda boşluk, çentiğin sağ kenarıyla `‹ ›` düğmesi arasındaki mesafe kadardır.
+  - Çentiksiz ekranda önündeki uygulamanın menüleri kısaysa tek çizgi sığabilir. Bu yüzden çizginin soluna aynı genişlikte ikinci, boş bir öğe eklenir: ikisi birden hiçbir ekrana sığmaz.
+
+Hesaplar `Sources/SadeCore/MenuBarMath.swift` dosyasında, testleri `Tests/SadeTests` altında (`swift test`).
+
+## Proje
+
+```
+Sources/Sade/         uygulama: menü çubuğu öğeleri, ayarlar menüsü, rehber
+Sources/SadeCore/     çizgi genişliği ve ilk yerleşim hesapları
+Tests/SadeTests/      hesapların testleri
+scripts/build-app.sh  .app / DMG paketleme
+scripts/make-icon.swift  simgeyi koddan çizer
+```
+
+## Lisans
+
+MIT. Bkz. [LICENSE](LICENSE).
