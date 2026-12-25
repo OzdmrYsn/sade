@@ -10,7 +10,6 @@ final class MenuBarController: NSObject, NSMenuDelegate, NSPopoverDelegate {
     private enum Key {
         static let toggle = "SadeToggle"
         static let divider = "SadeDivider"
-        static let spacer = "SadeSpacer"
         static let onboarded = "onboarded"
         static let autoCollapse = "autoCollapseSeconds"
         static func position(_ name: String) -> String { "NSStatusItem Preferred Position \(name)" }
@@ -20,7 +19,6 @@ final class MenuBarController: NSObject, NSMenuDelegate, NSPopoverDelegate {
     private let osMajor = ProcessInfo.processInfo.operatingSystemVersion.majorVersion
     private var toggle: NSStatusItem!
     private var divider: NSStatusItem!
-    private var spacer: NSStatusItem?
     private var popover: NSPopover?
     private var autoCollapseTimer: Timer?
     private(set) var isCollapsed = false
@@ -108,7 +106,6 @@ final class MenuBarController: NSObject, NSMenuDelegate, NSPopoverDelegate {
     func expand() {
         guard isCollapsed else { return }
         isCollapsed = false
-        removeSpacer()
         divider.length = MenuBarMath.expandedDividerLength
         divider.button?.image = Self.dividerImage
         updateToggleAppearance()
@@ -120,46 +117,12 @@ final class MenuBarController: NSObject, NSMenuDelegate, NSPopoverDelegate {
         applyCollapsedLayout()
     }
 
-    /// Ayırıcıyı, solundaki simgeler sığmayacak kadar genişletir (bkz. `MenuBarMath`).
+    /// Ayırıcıyı, solundaki simgeler gizlenecek kadar genişletir (bkz. `MenuBarMath`).
     private func applyCollapsedLayout() {
-        guard let toggleWindow = toggle.button?.window, let screen = toggleWindow.screen ?? NSScreen.main else { return }
-        let notch = notchRightEdge(of: screen)
-        let length = MenuBarMath.collapsedLength(
-            osMajor: osMajor,
-            screenWidth: screen.frame.width,
-            notchRightEdge: notch,
-            dividerRightEdge: toggleWindow.frame.minX - screen.frame.minX
-        )
-        let dividerFrame = divider.button?.window?.frame
+        let screen = toggle.button?.window?.screen ?? NSScreen.main
+        let width = screen?.frame.width ?? 1440
         divider.button?.image = nil
-        divider.length = length
-
-        if MenuBarMath.needsSpacer(osMajor: osMajor, notchRightEdge: notch) {
-            addSpacer(length: length, screen: screen, dividerFrame: dividerFrame)
-        } else {
-            removeSpacer()
-        }
-    }
-
-    /// Çentiksiz ekranda ayırıcının hemen soluna aynı genişlikte ikinci bir boş öğe koyar.
-    private func addSpacer(length: CGFloat, screen: NSScreen, dividerFrame: NSRect?) {
-        if let spacer {
-            spacer.length = length
-            return
-        }
-        let saved = (defaults.object(forKey: Key.position(Key.divider)) as? NSNumber)?.doubleValue
-        let measured = dividerFrame.map { Double(screen.frame.maxX - $0.maxX) }
-        guard let dividerPosition = saved ?? measured else { return }
-        defaults.set(dividerPosition + 1, forKey: Key.position(Key.spacer))
-        let item = NSStatusBar.system.statusItem(withLength: length)
-        item.autosaveName = Key.spacer
-        spacer = item
-    }
-
-    private func removeSpacer() {
-        guard let spacer else { return }
-        NSStatusBar.system.removeStatusItem(spacer)
-        self.spacer = nil
+        divider.length = MenuBarMath.collapsedLength(osMajor: osMajor, screenWidth: width)
     }
 
     /// Kullanıcı `‹ ›` düğmesini ayırıcının soluna taşıdıysa gizlemek düğmeyi de kaybettirir.
@@ -168,14 +131,6 @@ final class MenuBarController: NSObject, NSMenuDelegate, NSPopoverDelegate {
               toggleWindow.occlusionState.contains(.visible), dividerWindow.occlusionState.contains(.visible)
         else { return false }
         return toggleWindow.frame.midX < dividerWindow.frame.midX
-    }
-
-    /// Çentikli ekranda çentiğin sağ kenarı, ekranın sol kenarından uzaklık olarak.
-    private func notchRightEdge(of screen: NSScreen) -> CGFloat? {
-        guard screen.safeAreaInsets.top > 0, let area = screen.auxiliaryTopRightArea, area.width > 0 else { return nil }
-        var x = area.minX
-        if x >= screen.frame.minX && x <= screen.frame.maxX { x -= screen.frame.minX }
-        return x
     }
 
     private func updateToggleAppearance() {

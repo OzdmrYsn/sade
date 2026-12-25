@@ -7,10 +7,15 @@ import Foundation
 /// Gizlerken ayırıcıyı genişletiyoruz; solundaki simgeler sığmayıp görünmez oluyor.
 ///
 /// - macOS 26 ve öncesi: ayırıcı 10.000 pt yapılır, soldaki her şey ekranın dışına itilir.
-/// - macOS 27: menü çubuğunu MenuBarAgent tek pencere olarak çiziyor. Penceresi (genişlik + 16 pt)
-///   ekranın yarısına ulaşan öğe hiç gösterilmiyor; bu yüzden 10.000 pt'lik ayırıcı kendisi kayboluyor
-///   ve soldaki simgeler geri geliyor. Ama ayırıcı, kalan boşluktan geniş ve ekranın yarısından darsa
-///   macOS onu ve solundaki her şeyi « taşma düğmesinin içine katlıyor. Biz de genişliği bu aralıkta tutuyoruz.
+/// - macOS 27: menü çubuğunu MenuBarAgent tek pencere olarak çiziyor ve sığmayan simgeleri « taşma
+///   düğmesine katlıyor. 14 inç MacBook Pro'da (1512 pt, çentikli) Chrome öndeyken ölçülen:
+///   - penceresi (genişlik + 16 pt) ekranın yarısına ulaşan öğe hiç gösterilmiyor: 745 pt'lik ayırıcı
+///     kendisi kayboluyor, soldaki simgeler geri geliyor;
+///   - 300–480 pt: ayırıcı ve solundaki simgeler « içine katlanıyor; « açılınca o geniş ayırıcı da
+///     şeridin içinde boşluk olarak görünüyor ve şerit ekranın soluna kadar uzuyor;
+///   - 520–739 pt: ayırıcı ve solundaki simgeler tamamen kayboluyor, « hiç çıkmıyor.
+///   Çentiğin solundaki alandan geniş ama ekranın yarısından dar bir ayırıcı « içine sığmadığı için
+///   macOS onu ve solundakileri göstermekten vazgeçiyor. Biz de genişliği ekranın yarısının hemen altında tutuyoruz.
 public enum MenuBarMath {
     /// Açıkken ayırıcının genişliği.
     public static let expandedDividerLength: CGFloat = 12
@@ -19,7 +24,6 @@ public enum MenuBarMath {
     /// macOS 27'de öğe penceresine eklenen kenar boşluğu ve güvenlik payı.
     static let itemPadding: CGFloat = 16
     static let safetyMargin: CGFloat = 24
-    static let minimumCollapsedLength: CGFloat = 48
 
     /// macOS 27'de bir öğenin gösterilebileceği en büyük genişlik (penceresi ekranın yarısına ulaşmamalı).
     public static func maximumLength(screenWidth: CGFloat) -> CGFloat {
@@ -30,23 +34,8 @@ public enum MenuBarMath {
     /// - Parameters:
     ///   - osMajor: macOS ana sürümü.
     ///   - screenWidth: menü çubuğunun bulunduğu ekranın genişliği.
-    ///   - notchRightEdge: çentikli ekranlarda çentiğin sağ kenarı (ekranın solundan uzaklık); çentik yoksa `nil`.
-    ///   - dividerRightEdge: ayırıcının sağ kenarı, yani `‹ ›` düğmesinin sol kenarı (ekranın solundan uzaklık).
-    public static func collapsedLength(osMajor: Int, screenWidth: CGFloat, notchRightEdge: CGFloat?, dividerRightEdge: CGFloat) -> CGFloat {
-        guard osMajor >= 27 else { return classicCollapsedLength }
-        let maximum = maximumLength(screenWidth: screenWidth)
-        guard let notch = notchRightEdge, notch > 0, notch < dividerRightEdge else { return maximum }
-        // Çentikli ekranda simgeler çentiğin soluna geçemez: ayırıcının sağındaki
-        // boşluktan biraz geniş olması, sığmayıp katlanması için yeter.
-        let needed = dividerRightEdge - notch + safetyMargin
-        return min(max(needed, minimumCollapsedLength), maximum)
-    }
-
-    /// Çentiksiz ekranda tek ayırıcı, önündeki uygulamanın menüleri kısaysa sığabilir.
-    /// O durumda ayırıcının hemen soluna aynı genişlikte ikinci bir boşluk öğesi koyarız:
-    /// ikisi birden hiçbir ekrana sığmaz, sığmayan da solundakilerle birlikte katlanır.
-    public static func needsSpacer(osMajor: Int, notchRightEdge: CGFloat?) -> Bool {
-        osMajor >= 27 && (notchRightEdge ?? 0) <= 0
+    public static func collapsedLength(osMajor: Int, screenWidth: CGFloat) -> CGFloat {
+        osMajor >= 27 ? maximumLength(screenWidth: screenWidth) : classicCollapsedLength
     }
 
     // MARK: - İlk yerleşim

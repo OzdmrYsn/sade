@@ -3,37 +3,27 @@ import XCTest
 
 final class MenuBarMathTests: XCTestCase {
     func testClassicLengthBeforeMacOS27() {
-        XCTAssertEqual(MenuBarMath.collapsedLength(osMajor: 26, screenWidth: 1512, notchRightEdge: 848.5, dividerRightEdge: 1124), 10_000)
-        XCTAssertEqual(MenuBarMath.collapsedLength(osMajor: 14, screenWidth: 2560, notchRightEdge: nil, dividerRightEdge: 2200), 10_000)
+        XCTAssertEqual(MenuBarMath.collapsedLength(osMajor: 26, screenWidth: 1512), 10_000)
+        XCTAssertEqual(MenuBarMath.collapsedLength(osMajor: 14, screenWidth: 2560), 10_000)
     }
 
-    /// 14 inç MacBook Pro'da ölçülen değerler: ayırıcının sağ kenarı 1124, çentik 848,5'te bitiyor.
-    /// 200 pt'de ayırıcı sığıyordu, 300 pt'de katlandı.
-    func testNotchedScreenUsesSpaceRightOfNotchPlusMargin() {
-        let length = MenuBarMath.collapsedLength(osMajor: 27, screenWidth: 1512, notchRightEdge: 848.5, dividerRightEdge: 1124)
-        XCTAssertEqual(length, 1124 - 848.5 + 24)
-        XCTAssertGreaterThan(length, 1124 - 848.5)
-        XCTAssertLessThan(length + 16, 1512 / 2)
+    /// 14 inç MacBook Pro (1512 pt) üzerinde ölçülen: 480 pt'de « çıktı, 520–739 pt arasında simgeler
+    /// « olmadan kayboldu, 745 pt'de ayırıcı düştü ve simgeler geri geldi.
+    func testMeasuredWindowOnFourteenInchMacBookPro() {
+        let length = MenuBarMath.collapsedLength(osMajor: 27, screenWidth: 1512)
+        XCTAssertEqual(length, 716)
+        XCTAssertGreaterThanOrEqual(length, 520)
+        XCTAssertLessThanOrEqual(length, 739)
     }
 
-    func testNeverReachesHalfTheScreen() {
-        for width in [1280.0, 1512, 1728, 1800, 2560, 3840] {
-            let length = MenuBarMath.collapsedLength(osMajor: 27, screenWidth: width, notchRightEdge: nil, dividerRightEdge: width - 200)
+    /// Ayırıcının penceresi (genişlik + 16 pt) ekranın yarısına ulaşırsa macOS 27 onu hiç göstermez.
+    /// Çentikli ekranlarda da çentiğin solundaki alandan (yaklaşık yarım ekran - 92 pt) geniş olmalı ki « içine sığmasın.
+    func testStaysBetweenNotchAreaAndHalfTheScreen() {
+        for width in [1280.0, 1440, 1512, 1728, 1800, 2560, 3840] {
+            let length = MenuBarMath.collapsedLength(osMajor: 27, screenWidth: width)
             XCTAssertLessThan(length + 16, width / 2, "\(width)")
-            let notched = MenuBarMath.collapsedLength(osMajor: 27, screenWidth: width, notchRightEdge: width / 2 + 90, dividerRightEdge: width - 10)
-            XCTAssertLessThan(notched + 16, width / 2, "\(width)")
+            XCTAssertGreaterThan(length, width / 2 - 92, "\(width)")
         }
-    }
-
-    func testDividerRightNextToNotchStillGetsAMinimum() {
-        let length = MenuBarMath.collapsedLength(osMajor: 27, screenWidth: 1512, notchRightEdge: 848.5, dividerRightEdge: 850)
-        XCTAssertEqual(length, 48)
-    }
-
-    func testSpacerOnlyOnScreensWithoutNotch() {
-        XCTAssertTrue(MenuBarMath.needsSpacer(osMajor: 27, notchRightEdge: nil))
-        XCTAssertFalse(MenuBarMath.needsSpacer(osMajor: 27, notchRightEdge: 848.5))
-        XCTAssertFalse(MenuBarMath.needsSpacer(osMajor: 26, notchRightEdge: nil))
     }
 
     /// Bu Mac'teki gerçek `com.apple.controlcenter` değerleri: görünen en soldaki sistem öğesi pil (266).

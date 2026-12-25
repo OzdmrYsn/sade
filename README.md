@@ -46,9 +46,17 @@ Dock'ta ve ⌘⇥ listesinde görünmez (`LSUIElement`). Hiçbir izin istemez: e
 Gizlerken `|` çizgisini genişletir. Solundaki simgeler sığmaz ve görünmez olur.
 
 - **macOS 26 ve öncesi:** çizgi 10.000 pt yapılır, soldaki her şey ekranın dışına itilir (Hidden Bar'ın da kullandığı klasik yol).
-- **macOS 27:** menü çubuğunu artık `MenuBarAgent` tek pencere olarak çiziyor ve sığmayan simgeleri soldaki `«` taşma düğmesine katlıyor. Penceresi ekranın yarısına ulaşan öğeyi hiç göstermiyor; 10.000 pt'lik çizgi bu yüzden kendisi kayboluyor, simgeler geri geliyor. Sade çizgiyi **kalan boşluktan biraz geniş ama ekranın yarısından dar** tutar. macOS da çizgiyi ve solundaki her şeyi `«` içine katlar. Gizli simgelere `‹` ile ya da sistemin `«` düğmesiyle ulaşırsın.
-  - Çentikli ekranda boşluk, çentiğin sağ kenarıyla `‹ ›` düğmesi arasındaki mesafe kadardır.
-  - Çentiksiz ekranda önündeki uygulamanın menüleri kısaysa tek çizgi sığabilir. Bu yüzden çizginin soluna aynı genişlikte ikinci, boş bir öğe eklenir: ikisi birden hiçbir ekrana sığmaz.
+- **macOS 27:** menü çubuğunu artık `MenuBarAgent` tek pencere olarak çiziyor ve sığmayan simgeleri soldaki `«` taşma düğmesine katlıyor. 14 inç MacBook Pro'da (1512 pt, çentikli) ölçtüklerim:
+
+  | Çizgi genişliği | Sonuç |
+  |---|---|
+  | 300–480 pt | Çizgi ve solundakiler `«` içine katlanır. `«` açılınca geniş çizgi de boşluk olarak görünür, şerit ekranın soluna kadar uzar. |
+  | **520–739 pt** | **Çizgi ve solundakiler tamamen kaybolur, `«` hiç çıkmaz.** |
+  | 745 pt ve üstü | Penceresi ekranın yarısına ulaşan öğeyi macOS hiç göstermez: çizgi kendisi düşer, simgeler geri gelir. |
+
+  Sade çizgiyi **ekranın yarısının 40 pt altında** tutar (1512 pt'lik ekranda 716 pt). Bu genişlik çentiğin solundaki alandan büyük, ekranın yarısından küçük olduğu için çizgi `«` içine sığmaz ve macOS onu da solundakileri de göstermekten vazgeçer. Sade açıkken menü çubuğu yine de doluysa macOS sığmayanlar için kendi `«` düğmesini gösterir. Çizgi o sırada ince olduğu için bu `«` kısa açılır ve sağda kalır.
+
+  Çentiksiz harici ekranlarda bu davranış denenmedi. Orada `«` görünebilir.
 
 Hesaplar `Sources/SadeCore/MenuBarMath.swift` dosyasında, testleri `Tests/SadeTests` altında (`swift test`).
 
