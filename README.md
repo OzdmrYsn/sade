@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/OzdmrYsn/sade/releases/latest/download/Sade.dmg"><b>Sade.dmg'yi indir</b></a> ·
   <a href="#kurulum">Kurulum</a> ·
   <a href="#nasıl-çalışıyor">Nasıl çalışıyor?</a> ·
   <a href="#english">English</a>
@@ -41,7 +42,13 @@ Dock'ta ve ⌘⇥ listesinde görünmez (`LSUIElement`). Hiçbir izin istemez: e
 
 ## Kurulum
 
-Kaynaktan derlenir; Xcode 16 ya da sonrası (Swift 6) gerekir.
+1. [Sade.dmg](https://github.com/OzdmrYsn/sade/releases/latest/download/Sade.dmg)'yi indir, aç ve Sade'yi **Uygulamalar** klasörüne sürükle.
+2. Sade, Apple'ın geliştirici imzası ve onayı (notarization) olmadan dağıtılıyor. macOS ilk açılışta uyarırsa Sade'ye **sağ tıkla → Aç**, ya da **Sistem Ayarları → Gizlilik ve Güvenlik → Yine de Aç**.
+3. Mac açıldığında kendiliğinden başlaması için `‹ ›` işaretine sağ tıklayıp **Girişte başlat**'ı seç.
+
+### Kaynaktan derleme
+
+Xcode 16 ya da sonrası (Swift 6) gerekir.
 
 ```bash
 git clone https://github.com/OzdmrYsn/sade.git
@@ -51,9 +58,7 @@ cd sade
 swift test                         # hesapların testleri
 ```
 
-Paket yerelde ad-hoc imzalanır, Apple'ın geliştirici imzası ve onayı (notarization) yoktur. Başka bir Mac'e taşırsan macOS ilk açılışta uyarabilir: Sade'ye **sağ tıkla → Aç**, ya da **Sistem Ayarları → Gizlilik ve Güvenlik → Yine de Aç**.
-
-Mac açıldığında kendiliğinden başlaması için `‹ ›` işaretine sağ tıklayıp **Girişte başlat**'ı seç.
+Paket yerelde ad-hoc imzalanır.
 
 ## Nasıl çalışıyor?
 
@@ -90,7 +95,7 @@ scripts/make-icon.swift  simgeyi koddan çizer
 
 It works on **macOS 27**, where the menu bar is drawn by `MenuBarAgent` as a single window and the classic 10,000 pt divider trick no longer works: an item whose window reaches half the screen width is dropped, and narrower dividers just get folded into the system's `«` overflow button. Sade keeps the divider 40 pt under half the screen width. On a notched MacBook this hides everything to its left without any `«` button appearing (measured on a 14″ MacBook Pro: 520–739 pt hides cleanly, 300–480 pt folds into `«`, 745 pt is dropped). On macOS 14–26 it uses the classic 10,000 pt divider. Not yet tested on external displays without a notch.
 
-The interface is in Turkish. Requires macOS 14 or later; universal binary. Build with `./scripts/build-app.sh --install`.
+The interface is in Turkish. Requires macOS 14 or later; universal binary. [Download Sade.dmg](https://github.com/OzdmrYsn/sade/releases/latest/download/Sade.dmg) (not notarized: right-click → Open on first launch) or build with `./scripts/build-app.sh --install`.
 
 ## Lisans
 
